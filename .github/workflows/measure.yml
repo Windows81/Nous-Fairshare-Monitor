@@ -44,7 +44,9 @@ jobs:
           last="$(cat data/.last-commit 2>/dev/null || true)"
           now="$(date -u +%s)"
           should_commit=0
-          if [ -z "$last" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            should_commit=1
+          elif [ -z "$last" ]; then
             should_commit=1
           elif [ $((now - last)) -ge 43200 ]; then
             should_commit=1
