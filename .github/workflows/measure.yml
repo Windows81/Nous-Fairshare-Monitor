@@ -39,19 +39,26 @@ jobs:
       - name: Commit batch if due
         run: |
           set -e
-          hour="$(date -u +%H)"
-          minute="$(date -u +%M)"
-          if { [ "$hour" = "00" ] || [ "$hour" = "12" ]; } && [ "$minute" = "00" ]; then
-            if [ -s data/.pending.jsonl ]; then
-              cat data/.pending.jsonl >> data/q-history.jsonl
-              : > data/.pending.jsonl
-              git config user.name "Nous Fairshare Monitor"
-              git config user.email "monitor@users.noreply.github.com"
-              git add data/q-history.jsonl
-              if ! git diff --cached --quiet; then
-                git commit -m "chore: append fairshare q batch (UTC $(date -u +%Y-%m-%dT%H:%M:%SZ))"
-                git push
-              fi
+          mkdir -p data
+          touch data/.pending.jsonl data/q-history.jsonl data/.last-commit
+          last="$(cat data/.last-commit 2>/dev/null || true)"
+          now="$(date -u +%s)"
+          should_commit=0
+          if [ -z "$last" ]; then
+            should_commit=1
+          elif [ $((now - last)) -ge 43200 ]; then
+            should_commit=1
+          fi
+          if [ "$should_commit" = "1" ] && [ -s data/.pending.jsonl ]; then
+            cat data/.pending.jsonl >> data/q-history.jsonl
+            : > data/.pending.jsonl
+            printf '%s\n' "$now" > data/.last-commit
+            git config user.name "Nous Fairshare Monitor"
+            git config user.email "monitor@users.noreply.github.com"
+            git add data/q-history.jsonl data/.last-commit
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: append fairshare q batch (UTC $(date -u +%Y-%m-%dT%H:%M:%SZ))"
+              git push
             fi
           fi
 
