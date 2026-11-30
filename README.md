@@ -8,4 +8,4 @@ Measures the Nous Research fair-share `q` value every 15 minutes and commits bat
 
 ## Measurement
 
-The `ratelimit-policy: "fairshare";q=...;qu="tokens";w=60` header was observed on successful chat-completion responses. `/v1/models` and invalid chat-completion requests did not expose the fair-share header in probes, so the current monitor uses a minimal `max_tokens: 1` completion request.
+The monitor sends a deliberately invalid `messages` payload with `tags` present. Nous returns HTTP 400 but still includes `ratelimit-policy: "fairshare";q=...;qu="tokens";w=60`, so `q` can be sampled without consuming completion tokens. `/v1/models` and invalid requests without `tags` did not expose the fair-share header in probes.

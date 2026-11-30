@@ -19,9 +19,11 @@ def emit(record):
 
 def main():
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Invalid messages payload returns 400 but still exposes fair-share headers
+    # when tags are present, avoiding completion-token consumption.
     body = {
         "model": MODEL,
-        "messages": [{"role": "user", "content": "K"}],
+        "messages": "q-probe",
         "max_tokens": 1,
         "stream": False,
         "tags": ["user=opencode"],
@@ -58,11 +60,15 @@ def main():
         policy = headers.get("ratelimit-policy", "")
         match = re.search(r"q=(\d+)", policy)
         q = int(match.group(1)) if match else None
+        rem_req = headers.get("x-ratelimit-remaining-requests", "")
+        rem_tok = headers.get("x-ratelimit-remaining-tokens", "")
         emit(
             {
                 "ts": ts,
                 "q": q,
                 "policy": policy,
+                "remaining_requests": int(rem_req) if rem_req.lstrip("-").isdigit() else None,
+                "remaining_tokens": int(rem_tok) if rem_tok.lstrip("-").isdigit() else None,
                 "http_status": e.code,
                 "error": (e.read() or b"").decode("utf-8", "replace")[:200],
             }
