@@ -21,10 +21,8 @@ jobs:
       - uses: actions/cache@v4
         id: cache
         with:
-          path: data/.pending.jsonl
-          key: q-pending-${{ github.run_id }}
-          restore-keys: |
-            q-pending-
+          path: data/.*
+          key: q-pending
 
       - name: Ensure data files
         run: |
@@ -67,5 +65,5 @@ jobs:
       - uses: actions/cache/save@v4
         if: always()
         with:
-          path: data/.pending.jsonl
-          key: q-pending-${{ github.run_id }}
+          path: data/.*
+          key: q-pending
