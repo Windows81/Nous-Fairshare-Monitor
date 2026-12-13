@@ -1,10 +1,10 @@
-# Nous-Fairshare-Monitor
+# Nous Fairshare Monitor
 
-Measures the Nous Research fair-share `q` value every 15 minutes and commits batched history every 12 hours.
+Measures the Nous Research fair-share `q` value every 15 minutes or so.
 
 - `scripts/measure.py` records one JSON line per measurement.
-- `.github/workflows/measure.yml` runs on a 15-minute cron, caches pending measurements, and commits to `data/q-history.jsonl` at 00:00 and 12:00 UTC when new data exists.
-- `NOUS_KEY` is stored in plaintext in the workflow by user request.
+- `.github/workflows/measure.yml` runs on a cron and commits to [`./data/q-history.jsonl`](./data/q-history.jsonl).
+- `NOUS_KEY` is stored in plaintext in the workflow ... shhh.
 
 ## Measurement
 
